@@ -1,0 +1,21 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Speedbox",
+        "description": "Connect to a Speedbox 4G/LTE modem-router.",
+        "data": {
+          "host": "Host",
+          "password": "Admin password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Login was rejected. Check the admin password.",
+      "cannot_connect": "Could not reach the device at that host."
+    },
+    "abort": {
+      "already_configured": "This device is already configured."
+    }
+  }
+}

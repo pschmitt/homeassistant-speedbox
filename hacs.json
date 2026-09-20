@@ -1,0 +1,9 @@
+{
+  "name": "Speedbox",
+  "content_in_root": false,
+  "domains": [
+    "speedbox"
+  ],
+  "homeassistant": "2026.8.0",
+  "render_readme": true
+}
