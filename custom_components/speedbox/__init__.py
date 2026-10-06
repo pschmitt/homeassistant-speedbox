@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .client import SpeedboxClient
-from .coordinator import SpeedboxCoordinator
+from .coordinator import SpeedboxConfigEntry, SpeedboxCoordinator
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -16,8 +15,6 @@ PLATFORMS: list[Platform] = [
     Platform.LIGHT,
     Platform.SENSOR,
 ]
-
-type SpeedboxConfigEntry = ConfigEntry[SpeedboxCoordinator]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SpeedboxConfigEntry) -> bool:
@@ -29,6 +26,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpeedboxConfigEntry) -> 
     await coordinator.async_config_entry_first_refresh()
 
     entry.runtime_data = coordinator
+    entry.async_on_unload(entry.add_update_listener(_async_reload_on_update))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
@@ -36,3 +34,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpeedboxConfigEntry) -> 
 async def async_unload_entry(hass: HomeAssistant, entry: SpeedboxConfigEntry) -> bool:
     """Unload a Speedbox config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def _async_reload_on_update(
+    hass: HomeAssistant, entry: SpeedboxConfigEntry
+) -> None:
+    """Reload when options or credentials change."""
+    await hass.config_entries.async_reload(entry.entry_id)

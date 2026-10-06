@@ -2,8 +2,27 @@
   "config": {
     "step": {
       "user": {
-        "title": "Speedbox",
-        "description": "Connect to a Speedbox 4G/LTE modem-router.",
+        "title": "Connect to a Speedbox",
+        "description": "Enter the address and admin password of your Speedbox 4G/LTE modem-router.",
+        "data": {
+          "host": "Host",
+          "password": "Admin password"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the device's web interface.",
+          "password": "The password you use to log in to the device's web interface."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Speedbox",
+        "description": "The Speedbox at {host} rejected the stored admin password. Enter the current one.",
+        "data": {
+          "password": "Admin password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Speedbox",
+        "description": "Change the address or admin password of this Speedbox.",
         "data": {
           "host": "Host",
           "password": "Admin password"
@@ -15,7 +34,86 @@
       "cannot_connect": "Could not reach the device at that host."
     },
     "abort": {
-      "already_configured": "This device is already configured."
+      "already_configured": "This device is already configured.",
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful.",
+      "wrong_device": "That address belongs to a different device than the one being reconfigured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Speedbox options",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "The device allows a single admin session. Polling less often reduces how often an open web interface gets logged out."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "admin_interface": {
+        "name": "Admin interface"
+      },
+      "internet": {
+        "name": "Internet"
+      },
+      "charging": {
+        "name": "Charging"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Reboot"
+      }
+    },
+    "light": {
+      "leds": {
+        "name": "LEDs"
+      }
+    },
+    "sensor": {
+      "lte_data_consumption": {
+        "name": "LTE data consumption"
+      },
+      "signal_strength": {
+        "name": "Signal strength"
+      },
+      "network_type": {
+        "name": "Network type"
+      },
+      "network_provider": {
+        "name": "Network provider"
+      },
+      "connected_clients": {
+        "name": "Connected clients"
+      },
+      "download_speed": {
+        "name": "Download speed"
+      },
+      "upload_speed": {
+        "name": "Upload speed"
+      },
+      "battery": {
+        "name": "Battery"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "The Speedbox rejected the admin password."
+    },
+    "cannot_connect": {
+      "message": "Could not communicate with the Speedbox: {error}"
+    },
+    "reboot_failed": {
+      "message": "Could not reboot the Speedbox: {error}"
+    },
+    "led_failed": {
+      "message": "Could not change the Speedbox LEDs: {error}"
     }
   }
 }

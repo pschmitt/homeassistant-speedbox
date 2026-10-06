@@ -2,52 +2,132 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import dataclass
+
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
+    SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfInformation
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfDataRate,
+    UnitOfInformation,
+)
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import CMD_MONTHLY_RX_BYTES, CMD_MONTHLY_TX_BYTES
-from .coordinator import SpeedboxCoordinator
+from .coordinator import SpeedboxConfigEntry, SpeedboxCoordinator
 from .entity import SpeedboxEntity
+from .models import SpeedboxData
 
-_BYTES_PER_GIB = 1024**3
+PARALLEL_UPDATES = 0
+
+
+@dataclass(frozen=True, kw_only=True)
+class SpeedboxSensorDescription(SensorEntityDescription):
+    """Describe a Speedbox sensor."""
+
+    value_fn: Callable[[SpeedboxData], int | str | None]
+    requires_battery: bool = False
+
+
+SENSORS: tuple[SpeedboxSensorDescription, ...] = (
+    SpeedboxSensorDescription(
+        key="lte_data_consumption",
+        device_class=SensorDeviceClass.DATA_SIZE,
+        native_unit_of_measurement=UnitOfInformation.BYTES,
+        suggested_unit_of_measurement=UnitOfInformation.GIBIBYTES,
+        suggested_display_precision=2,
+        # Resets with the carrier's billing cycle.
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda data: data.data_used_bytes,
+    ),
+    SpeedboxSensorDescription(
+        key="signal_strength",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: data.signal_bars,
+    ),
+    SpeedboxSensorDescription(
+        key="network_type",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: data.network_type,
+    ),
+    SpeedboxSensorDescription(
+        key="network_provider",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda data: data.network_provider,
+    ),
+    SpeedboxSensorDescription(
+        key="connected_clients",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda data: data.clients,
+    ),
+    SpeedboxSensorDescription(
+        key="download_speed",
+        device_class=SensorDeviceClass.DATA_RATE,
+        native_unit_of_measurement=UnitOfDataRate.BYTES_PER_SECOND,
+        suggested_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+        suggested_display_precision=2,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        value_fn=lambda data: data.rx_rate,
+    ),
+    SpeedboxSensorDescription(
+        key="upload_speed",
+        device_class=SensorDeviceClass.DATA_RATE,
+        native_unit_of_measurement=UnitOfDataRate.BYTES_PER_SECOND,
+        suggested_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+        suggested_display_precision=2,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        value_fn=lambda data: data.tx_rate,
+    ),
+    SpeedboxSensorDescription(
+        key="battery",
+        device_class=SensorDeviceClass.BATTERY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        requires_battery=True,
+        value_fn=lambda data: data.battery_percent,
+    ),
+)
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: SpeedboxConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the Speedbox sensors."""
-    async_add_entities([SpeedboxDataConsumptionSensor(entry.runtime_data)])
+    coordinator = entry.runtime_data
+    async_add_entities(
+        SpeedboxSensor(coordinator, description)
+        for description in SENSORS
+        if not description.requires_battery or coordinator.data.has_battery
+    )
 
 
-class SpeedboxDataConsumptionSensor(SpeedboxEntity, SensorEntity):
-    """Monthly LTE data consumption (resets on the carrier's billing cycle)."""
+class SpeedboxSensor(SpeedboxEntity, SensorEntity):
+    """A value read from the device."""
 
-    _attr_name = "LTE data consumption"
-    _attr_device_class = SensorDeviceClass.DATA_SIZE
-    _attr_native_unit_of_measurement = UnitOfInformation.GIBIBYTES
-    _attr_state_class = SensorStateClass.TOTAL
-    _attr_suggested_display_precision = 2
+    entity_description: SpeedboxSensorDescription
 
-    def __init__(self, coordinator: SpeedboxCoordinator) -> None:
-        super().__init__(coordinator, "lte_data_consumption")
+    def __init__(
+        self, coordinator: SpeedboxCoordinator, description: SpeedboxSensorDescription
+    ) -> None:
+        super().__init__(coordinator, description.key)
+        self.entity_description = description
 
     @property
-    def native_value(self) -> float | None:
-        data = self.coordinator.data
-        if not data:
-            return None
-        try:
-            tx_bytes = int(data[CMD_MONTHLY_TX_BYTES])
-            rx_bytes = int(data[CMD_MONTHLY_RX_BYTES])
-        except (KeyError, TypeError, ValueError):
-            return None
-        return round((tx_bytes + rx_bytes) / _BYTES_PER_GIB, 2)
+    def native_value(self) -> int | str | None:
+        """Return the sensor value."""
+        return self.entity_description.value_fn(self.coordinator.data)

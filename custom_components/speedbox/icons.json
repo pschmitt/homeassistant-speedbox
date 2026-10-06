@@ -1,0 +1,43 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "admin_interface": {
+        "default": "mdi:router-network",
+        "state": {
+          "off": "mdi:router-network-wireless"
+        }
+      },
+      "internet": {
+        "default": "mdi:web",
+        "state": {
+          "off": "mdi:web-off"
+        }
+      }
+    },
+    "light": {
+      "leds": {
+        "default": "mdi:led-on",
+        "state": {
+          "off": "mdi:led-off"
+        }
+      }
+    },
+    "sensor": {
+      "lte_data_consumption": {
+        "default": "mdi:sim"
+      },
+      "signal_strength": {
+        "default": "mdi:signal-cellular-3"
+      },
+      "network_type": {
+        "default": "mdi:antenna"
+      },
+      "network_provider": {
+        "default": "mdi:cellphone-wireless"
+      },
+      "connected_clients": {
+        "default": "mdi:devices"
+      }
+    }
+  }
+}

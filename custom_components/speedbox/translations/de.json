@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit einer Speedbox verbinden",
+        "description": "Adresse und Admin-Passwort deines Speedbox-4G/LTE-Routers eingeben.",
+        "data": {
+          "host": "Host",
+          "password": "Admin-Passwort"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse der Weboberfläche des Geräts.",
+          "password": "Das Passwort, mit dem du dich an der Weboberfläche des Geräts anmeldest."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Speedbox erneut authentifizieren",
+        "description": "Die Speedbox unter {host} hat das gespeicherte Admin-Passwort abgelehnt. Gib das aktuelle ein.",
+        "data": {
+          "password": "Admin-Passwort"
+        }
+      },
+      "reconfigure": {
+        "title": "Speedbox neu konfigurieren",
+        "description": "Adresse oder Admin-Passwort dieser Speedbox ändern.",
+        "data": {
+          "host": "Host",
+          "password": "Admin-Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Anmeldung abgelehnt. Prüfe das Admin-Passwort.",
+      "cannot_connect": "Das Gerät unter diesem Host ist nicht erreichbar."
+    },
+    "abort": {
+      "already_configured": "Dieses Gerät ist bereits konfiguriert.",
+      "reauth_successful": "Die erneute Authentifizierung war erfolgreich.",
+      "reconfigure_successful": "Die Neukonfiguration war erfolgreich.",
+      "wrong_device": "Diese Adresse gehört zu einem anderen Gerät als dem, das neu konfiguriert wird."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Speedbox-Optionen",
+        "data": {
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        },
+        "data_description": {
+          "scan_interval": "Das Gerät erlaubt nur eine Admin-Sitzung. Seltener abfragen heißt, dass eine geöffnete Weboberfläche seltener abgemeldet wird."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "admin_interface": {
+        "name": "Admin-Oberfläche"
+      },
+      "internet": {
+        "name": "Internet"
+      },
+      "charging": {
+        "name": "Lädt"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Neustart"
+      }
+    },
+    "light": {
+      "leds": {
+        "name": "LEDs"
+      }
+    },
+    "sensor": {
+      "lte_data_consumption": {
+        "name": "LTE-Datenverbrauch"
+      },
+      "signal_strength": {
+        "name": "Signalstärke"
+      },
+      "network_type": {
+        "name": "Netzwerktyp"
+      },
+      "network_provider": {
+        "name": "Netzbetreiber"
+      },
+      "connected_clients": {
+        "name": "Verbundene Geräte"
+      },
+      "download_speed": {
+        "name": "Download-Geschwindigkeit"
+      },
+      "upload_speed": {
+        "name": "Upload-Geschwindigkeit"
+      },
+      "battery": {
+        "name": "Akku"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Die Speedbox hat das Admin-Passwort abgelehnt."
+    },
+    "cannot_connect": {
+      "message": "Kommunikation mit der Speedbox fehlgeschlagen: {error}"
+    },
+    "reboot_failed": {
+      "message": "Die Speedbox konnte nicht neu gestartet werden: {error}"
+    },
+    "led_failed": {
+      "message": "Die LEDs der Speedbox konnten nicht geändert werden: {error}"
+    }
+  }
+}
