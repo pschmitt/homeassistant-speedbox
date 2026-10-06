@@ -59,6 +59,11 @@ Credentials are checked against the device before the entry is created. If the p
 Home Assistant asks for the new one (re-authentication). Use **Reconfigure** on the integration
 to change the host or password without removing it.
 
+**Device not online yet?** If the device can't be reached, the form offers **Save anyway
+(device is offline)**. The entry is created without checking the password and keeps retrying
+until the device answers. A wrong password is still caught then, and Home Assistant asks for
+the right one.
+
 ### Options
 
 | Option | Default | Description |

@@ -35,6 +35,8 @@ from .const import (
     MIN_SCAN_INTERVAL,
 )
 
+CONF_SAVE_OFFLINE = "save_offline"
+
 _PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
@@ -71,7 +73,10 @@ class SpeedboxConfigFlow(ConfigFlow, domain=DOMAIN):
             host = user_input[CONF_HOST].strip().lower()
             await self.async_set_unique_id(host)
             self._abort_if_unique_id_configured()
-            if error := await self._async_validate(host, user_input[CONF_PASSWORD]):
+            error = None
+            if not user_input.get(CONF_SAVE_OFFLINE):
+                error = await self._async_validate(host, user_input[CONF_PASSWORD])
+            if error:
                 errors["base"] = error
             else:
                 return self.async_create_entry(
@@ -79,9 +84,15 @@ class SpeedboxConfigFlow(ConfigFlow, domain=DOMAIN):
                     data={CONF_HOST: host, CONF_PASSWORD: user_input[CONF_PASSWORD]},
                 )
 
+        schema = _schema()
+        if errors.get("base") == "cannot_connect":
+            # Let the user save the entry for a device that is not online yet.
+            schema = schema.extend(
+                {vol.Optional(CONF_SAVE_OFFLINE, default=False): bool}
+            )
         return self.async_show_form(
             step_id="user",
-            data_schema=self.add_suggested_values_to_schema(_schema(), user_input),
+            data_schema=self.add_suggested_values_to_schema(schema, user_input),
             errors=errors,
         )
 

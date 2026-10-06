@@ -6,11 +6,13 @@
         "description": "Enter the address and admin password of your Speedbox 4G/LTE modem-router.",
         "data": {
           "host": "Host",
-          "password": "Admin password"
+          "password": "Admin password",
+          "save_offline": "Save anyway (device is offline)"
         },
         "data_description": {
           "host": "Hostname or IP address of the device's web interface.",
-          "password": "The password you use to log in to the device's web interface."
+          "password": "The password you use to log in to the device's web interface.",
+          "save_offline": "Create the entry without reaching the device. The password cannot be checked, and the integration connects once the device is online."
         }
       },
       "reauth_confirm": {

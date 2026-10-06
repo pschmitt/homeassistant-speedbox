@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from homeassistant import config_entries
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -180,3 +181,30 @@ async def test_forms_render_through_the_http_api(
     )
     assert response.status == 200
     assert (await response.json())["type"] == "create_entry"
+
+
+async def test_user_flow_can_save_while_device_is_offline(
+    hass: HomeAssistant, socket_enabled: None
+) -> None:
+    result = await _start(hass, "127.0.0.1:1", PASSWORD)
+    assert result.get("errors") == {"base": "cannot_connect"}
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_HOST: "127.0.0.1:1", CONF_PASSWORD: PASSWORD, "save_offline": True},
+    )
+
+    assert result.get("type") is FlowResultType.CREATE_ENTRY
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_offline_option_only_offered_after_connection_failure(
+    hass: HomeAssistant,
+) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    schema = result.get("data_schema")
+    assert schema is not None
+    assert "save_offline" not in {str(k) for k in schema.schema}
