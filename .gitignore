@@ -1,43 +1,16 @@
-# OS generated files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-env/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 *.egg-info/
-.installed.cfg
-*.egg
+dist/
+build/
 
-# Virtual Environments
+# Local
 .env
-.venv
-env/
-venv/
-ENV/
-
-# Local/Development Configs
-manage_config.json
-manage.py
-ais_ship_tracker/tracker_uuid.txt
-
+.direnv/
+result
