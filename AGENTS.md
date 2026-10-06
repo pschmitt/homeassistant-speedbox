@@ -11,6 +11,12 @@
   and `translations/de.json`.
 - Tests run against a fake device (`tests/fake_device.py`) over real HTTP. Extend it
   when adding endpoints rather than mocking client methods.
+- Test gotchas: scheduled coordinator refreshes run as background tasks, so use
+  `freezer.tick(...)`, `async_fire_time_changed(hass)` and
+  `await hass.async_block_till_done(wait_background_tasks=True)`; tests that open
+  sockets need the `socket_enabled` fixture.
+- Home Assistant 2026.9+ uses `probatio` (voluptuous-compatible) for schemas; import
+  it as `vol` in flows.
 - Run `just` (format, lint, typecheck, test) before committing. Build and test on a
   `rofl-*` host, not the local machine.
 - Version releases with integers (`manifest.json` and `pyproject.toml`).
