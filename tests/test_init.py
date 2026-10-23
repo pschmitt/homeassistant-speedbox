@@ -29,7 +29,7 @@ from .fake_device import PASSWORD, FakeSpeedbox
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
 
 async def _poll(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
@@ -78,7 +78,7 @@ async def test_legacy_entity_ids_are_preserved(
         assert hass.states.get(entity_id) is not None, entity_id
 
 
-async def test_not_ready_when_unreachable(
+async def test_loaded_but_unavailable_when_unreachable(
     hass: HomeAssistant, socket_enabled: None
 ) -> None:
     entry = MockConfigEntry(
@@ -89,7 +89,8 @@ async def test_not_ready_when_unreachable(
     )
     await _setup(hass, entry)
 
-    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.state is ConfigEntryState.LOADED
+    assert get_state(hass, "light.speedbox_leds").state == "unavailable"
 
 
 async def test_wrong_password_starts_reauth(
@@ -98,7 +99,8 @@ async def test_wrong_password_starts_reauth(
     device.password = "changed"
     await _setup(hass, mock_entry)
 
-    assert mock_entry.state is ConfigEntryState.SETUP_ERROR
+    assert mock_entry.state is ConfigEntryState.LOADED
+    assert get_state(hass, "light.speedbox_leds").state == "unavailable"
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert [f.get("context", {}).get("source") for f in flows] == ["reauth"]
 

@@ -196,7 +196,7 @@ async def test_user_flow_can_save_while_device_is_offline(
 
     assert result.get("type") is FlowResultType.CREATE_ENTRY
     entry = hass.config_entries.async_entries(DOMAIN)[0]
-    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.state is ConfigEntryState.LOADED
 
 
 async def test_offline_option_only_offered_after_connection_failure(

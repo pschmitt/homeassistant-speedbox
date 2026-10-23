@@ -11,7 +11,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntityDescription,
 )
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import SpeedboxConfigEntry, SpeedboxCoordinator
@@ -52,13 +52,26 @@ async def async_setup_entry(
 ) -> None:
     """Set up the Speedbox binary sensors."""
     coordinator = entry.runtime_data
-    entities: list[SpeedboxEntity] = [SpeedboxAdminInterfaceSensor(coordinator)]
-    entities.extend(
-        SpeedboxBinarySensor(coordinator, description)
-        for description in BINARY_SENSORS
-        if not description.requires_battery or coordinator.data.has_battery
-    )
-    async_add_entities(entities)
+    async_add_entities([SpeedboxAdminInterfaceSensor(coordinator)])
+    known: set[str] = set()
+
+    @callback
+    def _add_missing() -> None:
+        entities = []
+        for description in BINARY_SENSORS:
+            if description.key in known:
+                continue
+            if description.requires_battery and not (
+                coordinator.data and coordinator.data.has_battery
+            ):
+                continue
+            known.add(description.key)
+            entities.append(SpeedboxBinarySensor(coordinator, description))
+        if entities:
+            async_add_entities(entities)
+
+    _add_missing()
+    entry.async_on_unload(coordinator.async_add_listener(_add_missing))
 
 
 class SpeedboxBinarySensor(SpeedboxEntity, BinarySensorEntity):
@@ -77,7 +90,11 @@ class SpeedboxBinarySensor(SpeedboxEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         """Return the sensor state."""
-        return self.entity_description.value_fn(self.coordinator.data)
+        return (
+            self.entity_description.value_fn(self.coordinator.data)
+            if self.coordinator.data
+            else None
+        )
 
 
 class SpeedboxAdminInterfaceSensor(SpeedboxEntity, BinarySensorEntity):
@@ -98,6 +115,8 @@ class SpeedboxAdminInterfaceSensor(SpeedboxEntity, BinarySensorEntity):
         return True
 
     @property
-    def is_on(self) -> bool:
-        """Return whether the last poll succeeded."""
+    def is_on(self) -> bool | None:
+        """Return whether a poll succeeded, unknown before the first result."""
+        if self.coordinator.data is None and self.coordinator.last_exception is None:
+            return None
         return self.coordinator.last_update_success

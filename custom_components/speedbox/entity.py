@@ -27,3 +27,8 @@ class SpeedboxEntity(CoordinatorEntity[SpeedboxCoordinator]):
             sw_version=coordinator.data.firmware if coordinator.data else None,
             configuration_url=f"http://{entry.data[CONF_HOST]}",
         )
+
+    @property
+    def available(self) -> bool:
+        """Wait for the first successful background poll."""
+        return super().available and self.coordinator.data is not None

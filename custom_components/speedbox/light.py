@@ -39,7 +39,7 @@ class SpeedboxLedLight(SpeedboxEntity, LightEntity):
     @property
     def is_on(self) -> bool | None:
         """Return whether the LEDs are on."""
-        return self.coordinator.data.led_on
+        return self.coordinator.data.led_on if self.coordinator.data else None
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the LEDs on."""
@@ -58,6 +58,7 @@ class SpeedboxLedLight(SpeedboxEntity, LightEntity):
                 translation_key="led_failed",
                 translation_placeholders={"error": str(err)},
             ) from err
-        self.coordinator.async_set_updated_data(
-            replace(self.coordinator.data, led_on=on)
-        )
+        if self.coordinator.data is not None:
+            self.coordinator.async_set_updated_data(
+                replace(self.coordinator.data, led_on=on)
+            )

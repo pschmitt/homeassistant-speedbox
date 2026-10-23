@@ -17,7 +17,7 @@ from homeassistant.const import (
     UnitOfDataRate,
     UnitOfInformation,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import SpeedboxConfigEntry, SpeedboxCoordinator
@@ -109,11 +109,25 @@ async def async_setup_entry(
 ) -> None:
     """Set up the Speedbox sensors."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        SpeedboxSensor(coordinator, description)
-        for description in SENSORS
-        if not description.requires_battery or coordinator.data.has_battery
-    )
+    known: set[str] = set()
+
+    @callback
+    def _add_missing() -> None:
+        entities = []
+        for description in SENSORS:
+            if description.key in known:
+                continue
+            if description.requires_battery and not (
+                coordinator.data and coordinator.data.has_battery
+            ):
+                continue
+            known.add(description.key)
+            entities.append(SpeedboxSensor(coordinator, description))
+        if entities:
+            async_add_entities(entities)
+
+    _add_missing()
+    entry.async_on_unload(coordinator.async_add_listener(_add_missing))
 
 
 class SpeedboxSensor(SpeedboxEntity, SensorEntity):
@@ -130,4 +144,8 @@ class SpeedboxSensor(SpeedboxEntity, SensorEntity):
     @property
     def native_value(self) -> int | str | None:
         """Return the sensor value."""
-        return self.entity_description.value_fn(self.coordinator.data)
+        return (
+            self.entity_description.value_fn(self.coordinator.data)
+            if self.coordinator.data
+            else None
+        )

@@ -1,6 +1,6 @@
 [project]
 name = "homeassistant-speedbox"
-version = "2"
+version = "3"
 description = "Home Assistant integration for Speedbox 4G/LTE modem-routers"
 readme = "README.md"
 license = "GPL-3.0-or-later"

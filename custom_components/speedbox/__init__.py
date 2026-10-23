@@ -23,11 +23,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpeedboxConfigEntry) -> 
         async_get_clientsession(hass), entry.data[CONF_HOST], entry.data[CONF_PASSWORD]
     )
     coordinator = SpeedboxCoordinator(hass, entry, client)
-    await coordinator.async_config_entry_first_refresh()
 
     entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_reload_on_update))
+    if coordinator.data is None:
+        coordinator.last_update_success = False
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_create_background_task(
+        hass, coordinator.async_refresh(), "speedbox_first_refresh"
+    )
     return True
 
 
