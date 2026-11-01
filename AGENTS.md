@@ -17,7 +17,12 @@
   sockets need the `socket_enabled` fixture.
 - Home Assistant 2026.9+ uses `probatio` (voluptuous-compatible) for schemas; import
   it as `vol` in flows.
-- Run `just` (format, lint, typecheck, test) before committing. Build and test on a
-  `rofl-*` host, not the local machine.
+- Run `just` (format, lint, typecheck, test) before committing. Use the repository's
+  configured remote build target for expensive builds instead of the local agent host.
 - Version releases with integers (`manifest.json` and `pyproject.toml`).
 - Make focused commits on main; do not open pull requests unless requested.
+
+## CI
+
+- CI runs `uv sync --locked`, Ruff formatting and lint checks, Pyright, pytest, and Hassfest.
+- Before changing CI, check [pschmitt/ci-workflows](https://github.com/pschmitt/ci-workflows) for reusable components and preserve these checks.
