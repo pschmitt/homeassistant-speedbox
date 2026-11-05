@@ -35,12 +35,21 @@ English and German translations. Diagnostics download with the password and host
 
 ## Installation
 
-### HACS
+### Home Assistant 2026.11 and newer
 
-1. HACS → ⋮ → **Custom repositories** → add `https://github.com/pschmitt/homeassistant-speedbox`
-   as an **Integration**.
-2. Install **Speedbox** and restart Home Assistant.
-3. **Settings → Devices & services → Add integration → Speedbox**.
+[![Open this integration in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=pschmitt&repository=homeassistant-speedbox&category=integration)
+
+Click the badge to add the repository, then install the integration. Restart
+Home Assistant and add it from **Settings → Devices & services**.
+
+### HACS (older installations)
+
+For Home Assistant versions before 2026.11, use HACS → ⋮ →
+**Custom repositories** and add
+`https://github.com/pschmitt/homeassistant-speedbox` as an **Integration**.
+
+1. Install **Speedbox** and restart Home Assistant.
+2. Go to **Settings → Devices & services → Add integration → Speedbox**.
 
 ### Manual
 
