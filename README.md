@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=pschmitt&amp;repository=homeassistant-speedbox&amp;category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open this integration in Home Assistant Marketplace"></a>
   <a href="https://github.com/pschmitt/homeassistant-speedbox/actions/workflows/ci.yaml"><img src="https://github.com/pschmitt/homeassistant-speedbox/actions/workflows/ci.yaml/badge.svg" alt="CI status"></a>
+  <a href="https://build.brkn.lol/badge/homeassistant-speedbox"><img src="https://build.brkn.lol/badge/homeassistant-speedbox.svg" alt="circus"></a>
 </p>
 
 <h1 align="center">Speedbox for Home Assistant</h1>
