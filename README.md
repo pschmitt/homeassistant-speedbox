@@ -45,6 +45,25 @@ installation, copy `custom_components/speedbox/` into Home Assistant's
 | [Migrating from speedbox.sh](docs/migration.md) | Entity mapping from the earlier YAML setup |
 | [Local protocol](docs/protocol.md) | goform authentication and command transport |
 
+## Nix
+
+The flake packages the integration for NixOS. Add it to
+`services.home-assistant.customComponents`:
+
+```nix
+{
+  inputs.speedbox.url = "github:pschmitt/homeassistant-speedbox";
+
+  # in a NixOS module
+  services.home-assistant.customComponents = [
+    inputs.speedbox.packages.${pkgs.stdenv.hostPlatform.system}.speedbox
+  ];
+}
+```
+
+Or apply `inputs.speedbox.overlays.default` and use
+`pkgs.home-assistant-custom-components.speedbox`.
+
 ## License
 
 [GPL-3.0-or-later](LICENSE).
